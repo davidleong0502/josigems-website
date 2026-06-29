@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1C1A17">
+<title>Josi Gems — Bespoke Jewellery Singapore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<!-- GSAP + ScrollTrigger -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ivory:#FAF7F2;
+  --gold:#C9A96E;
+  --gold-light:#d9bc8e;
+  --gold-dim:rgba(201,169,110,0.15);
+  --charcoal:#2C2C2C;
+  --white:#FFFFFF;
+  --surface:#F2EDE6;
+  --dark:#1C1A17;
+  --dark2:#232018;
+  --wa:#25D366;
+  --nav-h:68px;
+}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--ivory);
+  color:var(--charcoal);
+  font-size:16px;
+  line-height:1.7;
+  overflow-x:hidden;
+}
+img{display:block;max-width:100%;object-fit:cover}
+h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:400;letter-spacing:.01em}
+
+/* ─── NAV ─────────────────────────────────────── */
+#nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  height:var(--nav-h);
+  padding:0 max(2rem, env(safe-area-inset-left));
+  display:flex;align-items:center;justify-content:space-between;
+  transition:background .45s ease,backdrop-filter .45s ease,box-shadow .45s ease;
+}
+#nav.solid{
+  background:rgba(250,247,242,.92);
+  backdrop-filter:saturate(180%) blur(16px);
+  -webkit-backdrop-filter:saturate(180%) blur(16px);
+  box-shadow:0 1px 0 rgba(0,0,0,.07);
+}
+.nav-logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.55rem;font-weight:500;letter-spacing:.05em;
+  color:#fff;text-decoration:none;
+  transition:color .4s;
+}
+#nav.solid .nav-logo{color:var(--charcoal)}
+.nav-logo em{font-style:normal;color:var(--gold)}
+.nav-links{display:flex;gap:2.2rem;list-style:none}
+.nav-links a{
+  font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(255,255,255,.8);text-decoration:none;
+  transition:color .25s;
+}
+.nav-links a:hover{color:var(--gold)}
+#nav.solid .nav-links a{color:var(--charcoal)}
+#nav.solid .nav-links a:hover{color:var(--gold)}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:6px;touch-action:manipulation}
+.hamburger span{display:block;width:22px;height:1.5px;background:#fff;transition:all .3s ease}
+#nav.solid .hamburger span{background:var(--charcoal)}
+.hamburger.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+
+/* Mobile Menu */
+#mob-menu{
+  position:fixed;inset:0;z-index:190;
+  background:var(--dark);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.8rem;
+  opacity:0;pointer-events:none;transition:opacity .35s ease;
+}
+#mob-menu.open{opacity:1;pointer-events:all}
+#mob-menu a{
+  font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:300;
+  color:#fff;text-decoration:none;letter-spacing:.04em;
+  transition:color .2s;
+}
+#mob-menu a:hover{color:var(--gold)}
+#mob-menu .mob-close{font-size:1rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.4);font-family:'Inter',sans-serif;font-size:.72rem;margin-top:1rem}
+
+/* ─── HERO ────────────────────────────────────── */
+#hero{
+  height:100svh;min-height:600px;
+  background:var(--dark);
+  position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+/* Floating diamond gem (SVG canvas) */
+#hero-canvas{position:absolute;inset:0;z-index:0;pointer-events:none}
+.hero-img-wrap{
+  position:absolute;inset:0;
+  overflow:hidden;
+}
+.hero-img-wrap img{
+  width:100%;height:100%;
+  object-fit:cover;
+  filter:brightness(.28) saturate(1.1);
+  transform:scale(1.08);
+  will-change:transform;
+}
+.hero-content{
+  position:relative;z-index:2;
+  text-align:center;
+  padding:0 max(1.5rem,5vw);
+  max-width:820px;
+}
+.hero-eyebrow{
+  font-family:'Inter',sans-serif;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:1.8rem;
+  opacity:0;transform:translateY(14px);
+}
+.hero-headline{
+  font-size:clamp(3.2rem,8.5vw,6.5rem);
+  font-weight:300;line-height:1.05;
+  color:#fff;margin-bottom:1.6rem;
+  overflow:hidden;
+}
+.hero-headline .line{display:block;overflow:hidden}
+.hero-headline .line span{display:block;transform:translateY(100%);opacity:0}
+.hero-sub{
+  font-size:clamp(.9rem,2vw,1.05rem);font-weight:300;
+  color:rgba(255,255,255,.55);max-width:500px;margin:0 auto 2.8rem;
+  line-height:1.85;opacity:0;transform:translateY(14px);
+}
+.hero-cta{
+  display:inline-block;padding:.95rem 2.8rem;
+  border:1px solid var(--gold);color:var(--gold);
+  font-family:'Inter',sans-serif;font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;
+  text-decoration:none;
+  transition:background .3s,color .3s,transform .3s;
+  opacity:0;transform:translateY(14px);
+}
+.hero-cta:hover{background:var(--gold);color:var(--dark);transform:translateY(-2px)}
+.hero-scroll-hint{
+  position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:.5rem;
+  opacity:0;
+}
+.hero-scroll-hint span{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.3)}
+.scroll-line{width:1px;height:44px;background:linear-gradient(to bottom,var(--gold),transparent)}
+
+/* ─── SECTION COMMONS ─────────────────────────── */
+.section-label{
+  font-family:'Inter',sans-serif;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;display:block;
+}
+.section-head{text-align:center;max-width:640px;margin:0 auto 4.5rem}
+.section-head h2{font-size:clamp(2rem,4.5vw,3rem);line-height:1.2;color:var(--charcoal)}
+
+/* ─── INTRO STATS (Apple-style big numbers) ───── */
+#stats{
+  padding:7rem max(2rem,7vw);
+  background:var(--dark);
+  position:relative;overflow:hidden;
+}
+#stats::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 60% at 50% 50%,rgba(201,169,110,.07) 0%,transparent 70%);
+}
+.stats-grid{
+  position:relative;
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:3rem;max-width:1000px;margin:0 auto;text-align:center;
+}
+.stat-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(4rem,8vw,7rem);font-weight:300;line-height:1;
+  color:var(--white);letter-spacing:-.02em;
+}
+.stat-num em{font-style:normal;color:var(--gold)}
+.stat-label{
+  font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;
+  color:rgba(255,255,255,.4);margin-top:.6rem;
+}
+.stats-divider{width:1px;background:rgba(201,169,110,.18);margin:0 auto}
+
+/* ─── ABOUT ───────────────────────────────────── */
+#about{padding:9rem max(2rem,7vw);background:var(--ivory);overflow:hidden}
+.about-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:6rem;align-items:center;max-width:1120px;margin:0 auto;
+}
+.about-text h2{font-size:clamp(1.9rem,3.5vw,2.7rem);line-height:1.22;margin-bottom:1.8rem;color:var(--charcoal)}
+.about-text p{font-size:.95rem;line-height:1.9;color:#6a6560}
+.about-img-stack{position:relative;height:520px}
+.about-img-main{
+  position:absolute;right:0;top:0;
+  width:78%;height:82%;
+  border-radius:2px;overflow:hidden;
+}
+.about-img-main img{width:100%;height:100%;object-fit:cover}
+.about-img-accent{
+  position:absolute;left:0;bottom:0;
+  width:48%;height:52%;
+  border-radius:2px;overflow:hidden;
+  border:4px solid var(--ivory);
+}
+.about-img-accent img{width:100%;height:100%;object-fit:cover}
+.about-tag{
+  position:absolute;top:50%;right:-1.5rem;transform:translateY(-50%);
+  background:var(--dark);color:var(--white);
+  padding:.9rem 1.3rem;text-align:center;
+  font-family:'Cormorant Garamond',serif;
+}
+.about-tag strong{display:block;font-size:2rem;font-weight:300;color:var(--gold)}
+.about-tag span{font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+
+/* ─── PARALLAX DIAMOND ────────────────────────── */
+.diamond-scene{
+  height:70vh;background:var(--dark);
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;position:relative;
+}
+.diamond-scene .bg-img{
+  position:absolute;inset:0;
+  width:100%;height:100%;object-fit:cover;
+  filter:brightness(.18);
+  will-change:transform;
+}
+.diamond-scene .overlay-text{
+  position:relative;z-index:2;text-align:center;padding:0 2rem;
+}
+.diamond-scene .overlay-text h2{
+  font-size:clamp(2.4rem,6vw,4.5rem);
+  color:#fff;font-weight:300;line-height:1.15;
+  max-width:700px;margin:0 auto;
+}
+.diamond-scene .overlay-text h2 em{font-style:italic;color:var(--gold)}
+
+/* ─── WHY ─────────────────────────────────────── */
+#why{padding:9rem max(2rem,7vw);background:var(--surface)}
+.why-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1.5rem;max-width:1120px;margin:0 auto;
+}
+.why-card{
+  background:var(--white);
+  padding:2.8rem 2.2rem;
+  border-top:2px solid var(--gold);
+  transition:transform .35s ease,box-shadow .35s ease;
+  position:relative;overflow:hidden;
+}
+.why-card::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:linear-gradient(to right,var(--gold),transparent);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .4s ease;
+}
+.why-card:hover{transform:translateY(-6px);box-shadow:0 20px 50px rgba(0,0,0,.09)}
+.why-card:hover::after{transform:scaleX(1)}
+.why-num{
+  font-family:'Cormorant Garamond',serif;font-size:3rem;font-weight:300;
+  color:var(--gold-dim);line-height:1;margin-bottom:.8rem;
+  color:rgba(201,169,110,.2);
+}
+.why-card h3{font-size:1.2rem;margin-bottom:.8rem;line-height:1.3;color:var(--charcoal)}
+.why-card p{font-size:.88rem;line-height:1.85;color:#6a6560}
+
+/* ─── COLLECTIONS ─────────────────────────────── */
+#collections{padding:9rem max(2rem,7vw);background:var(--ivory)}
+.col-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:2rem;max-width:1120px;margin:0 auto;
+}
+.col-card{
+  position:relative;overflow:hidden;
+  aspect-ratio:3/4;cursor:default;
+}
+.col-card img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .8s cubic-bezier(.25,.46,.45,.94);
+}
+.col-card:hover img{transform:scale(1.06)}
+.col-card-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(28,26,23,.92) 0%,rgba(28,26,23,.1) 60%,transparent 100%);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:2rem 1.8rem;
+}
+.col-card h3{
+  font-size:1.4rem;color:#fff;margin-bottom:.5rem;
+  transform:translateY(6px);transition:transform .4s ease;
+}
+.col-card:hover h3{transform:translateY(0)}
+.col-card p{font-size:.82rem;color:rgba(255,255,255,.6);line-height:1.7;
+  transform:translateY(8px);opacity:.8;transition:transform .4s ease .05s,opacity .4s ease .05s}
+.col-card:hover p{transform:translateY(0);opacity:1}
+.col-tag{
+  position:absolute;top:1.4rem;left:1.4rem;
+  font-family:'Inter',sans-serif;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--gold);border:1px solid rgba(201,169,110,.5);padding:.3rem .7rem;
+}
+
+/* ─── SCROLL FEATURE (Apple-style sticky) ────── */
+#feature{
+  background:var(--dark);
+  position:relative;
+  overflow:hidden;
+}
+.feature-sticky{
+  position:sticky;top:0;
+  height:100svh;min-height:600px;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.feature-bg{
+  position:absolute;inset:0;
+  transition:opacity .6s;
+}
+.feature-bg img{
+  width:100%;height:100%;object-fit:cover;
+  filter:brightness(.22);
+}
+.feature-panels{
+  position:relative;z-index:2;
+  text-align:center;padding:0 max(1.5rem,6vw);
+  max-width:800px;
+}
+.feature-panel{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:100%;padding:0 2rem;
+  text-align:center;
+  opacity:0;
+  pointer-events:none;
+}
+.feature-panel.active{position:relative;top:auto;left:auto;transform:none;opacity:1;pointer-events:all}
+.feature-panel h2{
+  font-size:clamp(2.2rem,5.5vw,4rem);color:#fff;font-weight:300;
+  line-height:1.15;margin-bottom:1rem;
+}
+.feature-panel h2 em{font-style:italic;color:var(--gold)}
+.feature-panel p{font-size:.95rem;color:rgba(255,255,255,.5);line-height:1.85;max-width:520px;margin:0 auto}
+.feature-spacer{height:200vh}
+
+/* ─── PROCESS ─────────────────────────────────── */
+#process{
+  padding:9rem max(2rem,7vw);
+  background:var(--dark);position:relative;overflow:hidden;
+}
+#process::before{
+  content:'';position:absolute;
+  top:0;left:50%;transform:translateX(-50%);
+  width:1px;height:100%;
+  background:linear-gradient(to bottom,transparent,rgba(201,169,110,.2),transparent);
+}
+.process-header{text-align:center;max-width:560px;margin:0 auto 5rem}
+.process-header .section-label{color:var(--gold)}
+.process-header h2{font-size:clamp(2rem,4.5vw,3.2rem);color:#fff;font-weight:300;line-height:1.2}
+.process-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4rem;max-width:1000px;margin:0 auto;position:relative}
+.process-steps::after{
+  content:'';position:absolute;
+  top:2.4rem;
+  left:calc(16.7% + 1.5rem);right:calc(16.7% + 1.5rem);
+  height:1px;
+  background:linear-gradient(to right,var(--gold),rgba(201,169,110,.2),var(--gold));
+}
+.step{text-align:center}
+.step-circle{
+  width:4.5rem;height:4.5rem;
+  border:1px solid var(--gold);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 1.6rem;
+  font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--gold);
+  background:var(--dark);position:relative;z-index:1;
+  transition:background .3s,color .3s;
+}
+.step:hover .step-circle{background:var(--gold);color:var(--dark)}
+.step h3{font-size:1.15rem;color:#fff;margin-bottom:.7rem}
+.step p{font-size:.85rem;line-height:1.85;color:rgba(255,255,255,.45)}
+
+/* ─── PARALLAX STRIP ──────────────────────────── */
+.parallax-strip{
+  height:55vh;overflow:hidden;position:relative;
+  background:var(--charcoal);
+}
+.parallax-strip img{
+  width:100%;height:140%;object-fit:cover;
+  filter:brightness(.35) saturate(1.2);
+  position:absolute;top:-20%;left:0;
+  will-change:transform;
+}
+.parallax-strip .strip-text{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:'Cormorant Garamond',serif;font-size:clamp(1.6rem,4vw,2.5rem);
+  font-weight:300;font-style:italic;color:rgba(255,255,255,.7);
+  text-align:center;padding:0 2rem;letter-spacing:.04em;
+}
+
+/* ─── CONTACT ─────────────────────────────────── */
+#contact{padding:9rem max(2rem,7vw);background:var(--ivory)}
+.contact-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:5rem;align-items:start;max-width:1100px;margin:0 auto;
+}
+.contact-text h2{font-size:clamp(2.2rem,4vw,3rem);line-height:1.15;color:var(--charcoal);margin-bottom:1.4rem}
+.contact-text p{font-size:.93rem;line-height:1.9;color:#6a6560;margin-bottom:2rem}
+.btn-wa{
+  display:inline-flex;align-items:center;gap:.7rem;
+  padding:.9rem 2rem;background:var(--wa);color:#fff;
+  font-family:'Inter',sans-serif;font-size:.8rem;letter-spacing:.08em;
+  text-decoration:none;font-weight:500;border-radius:2px;
+  transition:opacity .3s,transform .3s;
+}
+.btn-wa:hover{opacity:.9;transform:translateY(-2px)}
+.btn-wa svg{width:18px;height:18px;fill:#fff;flex-shrink:0}
+.address-block{margin-top:2.2rem;padding-top:2rem;border-top:1px solid rgba(201,169,110,.2)}
+.address-block p{font-size:.87rem;line-height:2;color:#6a6560}
+.address-block a{color:var(--gold);text-decoration:none}
+.contact-map{overflow:hidden;border:1px solid rgba(201,169,110,.15)}
+.contact-map iframe{display:block;width:100%;height:420px;border:none}
+
+/* ─── FOOTER ──────────────────────────────────── */
+footer{
+  background:var(--dark);
+  padding:4.5rem max(2rem,5vw);
+  text-align:center;
+  border-top:1px solid rgba(201,169,110,.1);
+}
+.foot-logo{font-family:'Cormorant Garamond',serif;font-size:1.9rem;font-weight:300;color:rgba(255,255,255,.85);letter-spacing:.04em;margin-bottom:.4rem}
+.foot-logo em{font-style:normal;color:var(--gold)}
+.foot-tag{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1rem;color:rgba(255,255,255,.25);margin-bottom:2.5rem;letter-spacing:.04em}
+.foot-line{width:36px;height:1px;background:rgba(201,169,110,.25);margin:0 auto 2rem}
+.foot-copy{font-size:.72rem;letter-spacing:.1em;color:rgba(255,255,255,.2)}
+
+/* ─── FLOATING WA ─────────────────────────────── */
+.wa-float{
+  position:fixed;bottom:max(1.5rem,env(safe-area-inset-bottom));
+  right:max(1.5rem,env(safe-area-inset-right));
+  z-index:180;
+  width:54px;height:54px;
+  background:var(--wa);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 20px rgba(37,211,102,.35);
+  text-decoration:none;
+  transition:transform .3s,box-shadow .3s;
+}
+.wa-float:hover{transform:scale(1.08) translateY(-3px);box-shadow:0 8px 28px rgba(37,211,102,.45)}
+.wa-float svg{width:26px;height:26px;fill:#fff}
+
+/* ─── RESPONSIVE ──────────────────────────────── */
+@media(max-width:900px){
+  .about-grid{grid-template-columns:1fr;gap:3.5rem}
+  .about-img-stack{height:380px}
+  .about-tag{right:0}
+  .why-grid{grid-template-columns:1fr}
+  .col-grid{grid-template-columns:1fr 1fr}
+  .process-steps{grid-template-columns:1fr;gap:3rem}
+  .process-steps::after{display:none}
+  .contact-grid{grid-template-columns:1fr;gap:3rem}
+}
+@media(max-width:768px){
+  .nav-links{display:none}
+  .hamburger{display:flex}
+  .stats-grid{grid-template-columns:1fr;gap:2.5rem}
+  .stats-divider{width:40px;height:1px}
+  .col-grid{grid-template-columns:1fr}
+  .col-card{aspect-ratio:4/3}
+  #stats{padding:5rem 2rem}
+  #about,#why,#collections,#process,#contact{padding:5.5rem 1.5rem}
+  .hero-headline{font-size:clamp(2.8rem,11vw,4rem)}
+  .feature-panel h2{font-size:clamp(1.8rem,8vw,2.8rem)}
+}
+@media(max-width:400px){
+  .about-img-stack{height:280px}
+  .about-img-accent{display:none}
+  .about-tag{right:0;font-size:.9rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav id="nav">
+  <a href="#hero" class="nav-logo">Josi <em>Gems</em></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#collections">Collections</a></li>
+    <li><a href="#process">Custom</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="hamburger" id="ham" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- Mobile Menu -->
+<div id="mob-menu">
+  <a href="#about" class="mob-link">About</a>
+  <a href="#collections" class="mob-link">Collections</a>
+  <a href="#process" class="mob-link">Custom</a>
+  <a href="#contact" class="mob-link">Contact</a>
+  <span class="mob-close">Tap anywhere to close</span>
+</div>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <div class="hero-img-wrap">
+    <img src="https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=1600&q=80&auto=format&fit=crop" alt="Diamond ring">
+  </div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Josi Gems Pte. Ltd. &nbsp;·&nbsp; Est. 2006 &nbsp;·&nbsp; Singapore</p>
+    <h1 class="hero-headline">
+      <span class="line"><span>Your Story,</span></span>
+      <span class="line"><span>Set in Stone.</span></span>
+    </h1>
+    <p class="hero-sub">Certified diamonds, bespoke jewellery, and nearly 20 years of trusted craftsmanship in Singapore.</p>
+    <a href="#contact" class="hero-cta">Start Your Journey</a>
+  </div>
+  <div class="hero-scroll-hint" id="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- ── STATS ── -->
+<section id="stats">
+  <div class="stats-grid">
+    <div class="stat-item">
+      <div class="stat-num"><span class="count" data-target="20">0</span><em>+</em></div>
+      <p class="stat-label">Years in Singapore</p>
+    </div>
+    <div class="stats-divider"></div>
+    <div class="stat-item">
+      <div class="stat-num"><span class="count" data-target="100">0</span><em>%</em></div>
+      <p class="stat-label">IGI Certified Diamonds</p>
+    </div>
+    <div class="stats-divider"></div>
+    <div class="stat-item">
+      <div class="stat-num"><em>∞</em></div>
+      <p class="stat-label">Bespoke Possibilities</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── ABOUT ── -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-text">
+      <span class="section-label">Our Story</span>
+      <h2>We started Josi Gems in 2006 with one simple belief.</h2>
+      <p>Nearly 20 years on, that hasn't changed. We work directly with clients — not through layers of salespeople — to create pieces that are personal, precise, and made to last a lifetime. Whether you come in with a clear vision or just an idea, we'll guide you through every step. No pressure. No rush. Just honest advice and beautiful results. This is jewellery the way it should be.</p>
+    </div>
+    <div class="about-img-stack">
+      <div class="about-img-main">
+        <img src="https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=900&q=80&auto=format&fit=crop" alt="Crafting jewellery">
+      </div>
+      <div class="about-img-accent">
+        <img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=600&q=80&auto=format&fit=crop" alt="Diamond close-up">
+      </div>
+      <div class="about-tag">
+        <strong>2006</strong>
+        <span>Founded</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PARALLAX BREAK ── -->
+<div class="diamond-scene" id="scene1">
+  <img class="bg-img parallax-img" src="https://images.unsplash.com/photo-1573408301185-9519f94815dc?w=1400&q=80&auto=format&fit=crop" alt="Diamonds">
+  <div class="overlay-text">
+    <h2>Every stone tells<br><em>a different story.</em></h2>
+  </div>
+</div>
+
+<!-- ── WHY ── -->
+<section id="why">
+  <div class="section-head">
+    <span class="section-label">Why Josi Gems</span>
+    <h2>What sets us apart</h2>
+  </div>
+  <div class="why-grid">
+    <div class="why-card">
+      <div class="why-num">01</div>
+      <h3>Certified Quality You Can Trust</h3>
+      <p>Every diamond we carry is IGI certified and imported directly from the factory. Our Triple Excellent cut stones meet the highest grading standards, with laser inscribed certificates for full traceability.</p>
+    </div>
+    <div class="why-card">
+      <div class="why-num">02</div>
+      <h3>Bespoke, From First Sketch to Final Piece</h3>
+      <p>We don't sell off-the-shelf. We sit with you, understand what you're looking for, and bring it to life exactly as you imagined. Every custom piece is crafted with care and precision.</p>
+    </div>
+    <div class="why-card">
+      <div class="why-num">03</div>
+      <h3>Nearly 20 Years of Trusted Experience</h3>
+      <p>Since 2006, couples and families across Singapore have trusted us for life's most important moments. Recommended on wedding forums — our clients come back, and they bring the people they love.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── COLLECTIONS ── -->
+<section id="collections">
+  <div class="section-head">
+    <span class="section-label">Our Offer</span>
+    <h2>What We Offer</h2>
+  </div>
+  <div class="col-grid">
+    <div class="col-card">
+      <img src="https://images.unsplash.com/photo-1586201375761-83865001e31c?w=800&q=80&auto=format&fit=crop" alt="Loose Diamonds">
+      <div class="col-card-overlay">
+        <span class="col-tag">Diamonds</span>
+        <h3>Loose Diamonds</h3>
+        <p>Hand-selected, IGI certified stones in a range of cuts, sizes and grades. The foundation of every great piece.</p>
+      </div>
+    </div>
+    <div class="col-card">
+      <img src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=800&q=80&auto=format&fit=crop" alt="Custom Jewellery">
+      <div class="col-card-overlay">
+        <span class="col-tag">Bespoke</span>
+        <h3>Custom Jewellery</h3>
+        <p>Your vision, made real. Engagement rings, wedding bands, pendants and more — designed around you.</p>
+      </div>
+    </div>
+    <div class="col-card">
+      <img src="https://images.unsplash.com/photo-1603532648955-039310d9ed75?w=800&q=80&auto=format&fit=crop" alt="Precious Gems">
+      <div class="col-card-overlay">
+        <span class="col-tag">Gemstones</span>
+        <h3>Precious &amp; Semi-Precious Gems</h3>
+        <p>Sapphires, rubies, emeralds and beyond. Colour, character, and quality you can see.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PROCESS ── -->
+<section id="process">
+  <div class="process-header">
+    <span class="section-label">How It Works</span>
+    <h2>You bring the idea.<br>We bring it to life.</h2>
+  </div>
+  <div class="process-steps">
+    <div class="step">
+      <div class="step-circle">1</div>
+      <h3>Conversation</h3>
+      <p>We listen to what you want, talk through stones, settings and styles. No pressure, no rush.</p>
+    </div>
+    <div class="step">
+      <div class="step-circle">2</div>
+      <h3>Design</h3>
+      <p>We sketch out a design together. Every detail considered, until it feels exactly right.</p>
+    </div>
+    <div class="step">
+      <div class="step-circle">3</div>
+      <h3>Creation</h3>
+      <p>Our craftsmen take over. Every finish checked. The result is entirely yours.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── PARALLAX STRIP ── -->
+<div class="parallax-strip" id="strip2">
+  <img class="parallax-img" src="https://images.unsplash.com/photo-1602173574767-37ac01994b2a?w=1400&q=80&auto=format&fit=crop" alt="Diamond sparkle">
+  <div class="strip-text">"The most personal gift you can give is something made only for them."</div>
+</div>
+
+<!-- ── CONTACT ── -->
+<section id="contact">
+  <div class="contact-grid">
+    <div class="contact-text">
+      <span class="section-label">Visit Us</span>
+      <h2>Come In.<br>Let's Talk.</h2>
+      <p>We're in the heart of Orchard — find us at Forum The Shopping Mall, Level 8. Prefer to start online? Drop us a WhatsApp and we'll get back to you personally.</p>
+      <a href="https://wa.me/6563387423" class="btn-wa" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        WhatsApp Us
+      </a>
+      <div class="address-block">
+        <p>
+          583 Orchard Road<br>
+          #08-05 Forum The Shopping Mall<br>
+          Singapore 238884<br><br>
+          Tel: <a href="tel:+6563387423">+65 6338 7423</a>
+        </p>
+      </div>
+    </div>
+    <div class="contact-map">
+      <iframe
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3988.7887043014!2d103.82672!3d1.30285!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31da1993aba9efdb%3A0x6b5399e1e9e53a5e!2sForum%20The%20Shopping%20Mall!5e0!3m2!1sen!2ssg!4v1700000000000"
+        allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+        title="Josi Gems — Forum The Shopping Mall, Orchard Road"></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="foot-logo">Josi <em>Gems</em></div>
+  <p class="foot-tag">Crafted with care. Worn with meaning.</p>
+  <div class="foot-line"></div>
+  <p class="foot-copy">© 2026 Josi Gems Pte. Ltd. All rights reserved.</p>
+</footer>
+
+<!-- ── FLOATING WA ── -->
+<a href="https://wa.me/6563387423" class="wa-float" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+  <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<script>
+// ── GSAP + ScrollTrigger setup ──────────────────────────
+gsap.registerPlugin(ScrollTrigger);
+
+// ── NAV ──
+const nav = document.getElementById('nav');
+ScrollTrigger.create({
+  start:'top -60',
+  onUpdate(self){
+    if(self.direction === 1) nav.classList.add('solid');
+    else if(window.scrollY < 60) nav.classList.remove('solid');
+  }
+});
+
+// ── HAMBURGER ──
+const ham = document.getElementById('ham');
+const mob = document.getElementById('mob-menu');
+ham.addEventListener('click',()=>{
+  const open = mob.classList.toggle('open');
+  ham.classList.toggle('open',open);
+  document.body.style.overflow = open ? 'hidden' : '';
+});
+mob.addEventListener('click',()=>{
+  mob.classList.remove('open');
+  ham.classList.remove('open');
+  document.body.style.overflow = '';
+});
+
+// ── HERO ENTRANCE ──
+const tl = gsap.timeline({defaults:{ease:'power3.out'}});
+tl.to('.hero-eyebrow',{opacity:1,y:0,duration:.9,delay:.3})
+  .to('.hero-headline .line span',{y:'0%',opacity:1,duration:1,stagger:.18},'-=.5')
+  .to('.hero-sub',{opacity:1,y:0,duration:.8},'-=.4')
+  .to('.hero-cta',{opacity:1,y:0,duration:.7},'-=.5')
+  .to('#hero-scroll',{opacity:1,duration:.8},'-=.3');
+
+// Hero image slow zoom
+gsap.to('.hero-img-wrap img',{
+  scale:1,
+  duration:2.5,
+  ease:'power2.out',
+  delay:.2
+});
+
+// ── HERO PARALLAX (image moves on scroll) ──
+gsap.to('.hero-img-wrap img',{
+  yPercent:18,
+  ease:'none',
+  scrollTrigger:{trigger:'#hero',start:'top top',end:'bottom top',scrub:true}
+});
+
+// ── STATS COUNT UP ──
+ScrollTrigger.create({
+  trigger:'#stats',
+  start:'top 75%',
+  once:true,
+  onEnter(){
+    document.querySelectorAll('.count').forEach(el=>{
+      const target = +el.dataset.target;
+      const dur = 1800;
+      const start = performance.now();
+      function update(now){
+        const p = Math.min((now-start)/dur,1);
+        const ease = 1-Math.pow(1-p,4);
+        el.textContent = Math.round(ease*target);
+        if(p<1) requestAnimationFrame(update);
+      }
+      requestAnimationFrame(update);
+    });
+  }
+});
+
+// Stats fade
+gsap.from('.stat-item',{
+  opacity:0,y:40,stagger:.18,duration:1,ease:'power3.out',
+  scrollTrigger:{trigger:'#stats',start:'top 72%'}
+});
+
+// ── ABOUT ──
+gsap.from('.about-text',{
+  opacity:0,x:-50,duration:1.1,ease:'power3.out',
+  scrollTrigger:{trigger:'#about',start:'top 70%'}
+});
+gsap.from('.about-img-main',{
+  opacity:0,y:60,duration:1.2,ease:'power3.out',
+  scrollTrigger:{trigger:'#about',start:'top 68%'}
+});
+gsap.from('.about-img-accent',{
+  opacity:0,y:40,duration:1,delay:.2,ease:'power3.out',
+  scrollTrigger:{trigger:'#about',start:'top 65%'}
+});
+gsap.from('.about-tag',{
+  opacity:0,x:20,duration:.9,delay:.35,ease:'power3.out',
+  scrollTrigger:{trigger:'#about',start:'top 65%'}
+});
+
+// ── PARALLAX SCENES ──
+document.querySelectorAll('.parallax-img').forEach(img=>{
+  gsap.to(img,{
+    yPercent:20,ease:'none',
+    scrollTrigger:{trigger:img.closest('.diamond-scene, .parallax-strip'),scrub:true}
+  });
+});
+
+// Diamond scene text
+gsap.from('#scene1 .overlay-text h2',{
+  opacity:0,y:40,duration:1.2,ease:'power3.out',
+  scrollTrigger:{trigger:'#scene1',start:'top 70%'}
+});
+
+// ── WHY CARDS ──
+gsap.from('.why-card',{
+  opacity:0,y:50,stagger:.15,duration:.9,ease:'power3.out',
+  scrollTrigger:{trigger:'#why',start:'top 70%'}
+});
+
+// ── COLLECTIONS ──
+gsap.from('.col-card',{
+  opacity:0,y:60,stagger:.14,duration:1,ease:'power3.out',
+  scrollTrigger:{trigger:'#collections',start:'top 72%'}
+});
+
+// ── PROCESS ──
+gsap.from('.process-header',{
+  opacity:0,y:40,duration:1,ease:'power3.out',
+  scrollTrigger:{trigger:'#process',start:'top 72%'}
+});
+gsap.from('.step',{
+  opacity:0,y:50,stagger:.2,duration:.9,ease:'power3.out',
+  scrollTrigger:{trigger:'#process',start:'top 65%'}
+});
+
+// ── STRIP TEXT ──
+gsap.from('#strip2 .strip-text',{
+  opacity:0,y:30,duration:1.1,ease:'power3.out',
+  scrollTrigger:{trigger:'#strip2',start:'top 70%'}
+});
+
+// ── CONTACT ──
+gsap.from('.contact-text',{
+  opacity:0,x:-40,duration:1.1,ease:'power3.out',
+  scrollTrigger:{trigger:'#contact',start:'top 72%'}
+});
+gsap.from('.contact-map',{
+  opacity:0,x:40,duration:1.1,ease:'power3.out',
+  scrollTrigger:{trigger:'#contact',start:'top 72%'}
+});
+
+// ── SCROLL LINE PULSE ──
+gsap.to('.scroll-line',{scaleY:.5,opacity:.3,duration:1.2,ease:'power1.inOut',yoyo:true,repeat:-1});
+
+// ── FOOTER ──
+gsap.from('footer .foot-logo, footer .foot-tag, footer .foot-copy',{
+  opacity:0,y:20,stagger:.12,duration:.8,ease:'power2.out',
+  scrollTrigger:{trigger:'footer',start:'top 85%'}
+});
+</script>
+</body>
+</html>
